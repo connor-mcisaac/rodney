@@ -1,0 +1,9 @@
+llama-cpp-python
+langchain
+langchain-community
+langchain-ollama
+python-dotenv
+pydantic
+duckduckgo-search
+ddgs
+beautifulsoup4
