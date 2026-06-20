@@ -4,7 +4,7 @@ import os
 from dotenv import load_dotenv
 import discord
 
-from agent import agent
+from rodney.agent.llm import agent
 
 
 class MyClient(discord.Client):
@@ -18,7 +18,7 @@ class MyClient(discord.Client):
 
     async def on_message(self, message):
         print(f'Message from {message.author}: {message.content}')
-        if message.author == client.user:
+        if message.author == self.user:
             return
 
         user_message = {
@@ -33,12 +33,11 @@ class MyClient(discord.Client):
         await message.channel.send(content)
 
 
-load_dotenv()
+def main():
+    handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
 
-handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
+    intents = discord.Intents.default()
+    intents.message_content = True
 
-intents = discord.Intents.default()
-intents.message_content = True
-
-client = MyClient(agent, intents=intents)
-client.run(os.getenv("DISCORD_TOKEN"), log_handler=handler)
+    client = MyClient(agent, intents=intents)
+    client.run(os.getenv("DISCORD_TOKEN"), log_handler=handler)

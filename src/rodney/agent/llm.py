@@ -5,10 +5,8 @@ from langchain.agents import create_agent
 from langchain_ollama import ChatOllama
 from langchain.messages import AIMessage, HumanMessage
 
-from tools.utils import search
+from rodney.tools.utils import search
 
-
-load_dotenv()
 
 model = ChatOllama(
     base_url=os.getenv("OLLAMA_URL"),
