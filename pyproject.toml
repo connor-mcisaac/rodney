@@ -12,10 +12,22 @@ description = "A package for a personal assistant LLM"
 readme = "README.md"
 requires-python = ">=3.11"
 classifiers = [
-    "Programming Language :: Python :: 3",
-    "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
 ]
 license = { file = "LICENSE" }
+
+dependencies = [
+  "llama-cpp-python",
+  "langchain",
+  "langchain-community",
+  "langchain-openai",
+  "python-dotenv",
+  "pydantic",
+  "duckduckgo-search",
+  "ddgs",
+  "beautifulsoup4"
+]
 
 [project.urls]
 Homepage = "https://codeberg.org/connor-mcisaac/rodney"

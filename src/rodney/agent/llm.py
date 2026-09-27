@@ -2,25 +2,22 @@ import os
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
-from langchain_ollama import ChatOllama
-from langchain.messages import AIMessage, HumanMessage
+from langchain_openai import ChatOpenAI
 
 from rodney.tools.utils import search
 
 
-model = ChatOllama(
-    base_url=os.getenv("OLLAMA_URL"),
-    model=os.getenv("OLLAMA_MODEL"),
-    enable_reasoning=False,
-    temperature=0.,
-    verbose=False
+load_dotenv()
+model = ChatOpenAI(
+    temperature=0,
+    openai_api_base=os.environ['OPENAI_API_URL'],
+    openai_api_key=os.environ['OPENAI_API_KEY'],
+    max_retries=2
 )
 
 prompt = \
 """
 You are an assistant called Rodney who helps with organistion and information.
-
-/no_think
 """
 
 agent = create_agent(
