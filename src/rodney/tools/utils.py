@@ -1,12 +1,9 @@
-from langchain.tools import tool
-from langchain_community.tools import DuckDuckGoSearchResults
-from langchain_community.utilities import DuckDuckGoSearchAPIWrapper
+from rodney.tools.base import BaseTool, func_tool
 
 
-@tool
-def search(query: str) -> str:
-    """Search the internet for up-to-date information."""
-    wrapper = DuckDuckGoSearchAPIWrapper(max_results=5)
-    search = DuckDuckGoSearchResults(api_wrapper=wrapper)
-    result = search.invoke(query)
-    return result
+def _check_tool(tool):
+    if isinstance(tool, BaseTool):
+        return tool
+    elif callable(tool):
+        return func_tool(tool)
+    raise TypeError(f"{tool} is not a Tool or Callable.")
