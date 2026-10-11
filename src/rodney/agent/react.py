@@ -24,7 +24,6 @@ class ReactAgent(BaseAgent):
             iterations += 1
             full_prompt = self._construct_prompt(prompt, scratchpad)
             response = self.call_llm(full_prompt)
-            scratchpad += response.raw
 
             step = ReactStep.from_message_dicts(response.messages)
 
@@ -35,13 +34,29 @@ class ReactAgent(BaseAgent):
                 )
                 return result
 
+            if step.reason:
+                scratchpad += "\n" + step.reason.model_dump_json(indent=4)
             if step.action:
-                result = self._call_tool(
-                    step.action.action,
-                    step.action.tool_call
-                )
+                scratchpad += "\n" + step.action.model_dump_json(indent=4)
+                try:
+                    result = self._call_tool(
+                        step.action.action,
+                        step.action.tool_call
+                    )
+                    error = False
+                except KeyError:
+                    result = (
+                        f"No tool available called: {step.action.action}"
+                        f"Available tools are: [{self._tool_names}]"
+                    )
+                    error = True
+                except Exception:
+                    result = (
+                        f"Tool {step.action.action} raised an exception."
+                    )
+                    error = True
                 step.observe = ObserveMessage(
-                    error=False,
+                    error=error,
                     result=result
                 )
                 scratchpad += "\n" + step.observe.model_dump_json(indent=4)

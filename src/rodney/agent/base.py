@@ -1,11 +1,15 @@
 from abc import ABC, abstractmethod
 from typing import Any, Sequence, Callable
 import json
+import logging
 
 from pydantic import BaseModel, Field
 
 from rodney.tools.base import BaseTool
 from rodney.tools.utils import _check_tool
+
+
+logger = logging.getLogger(__name__)
 
 
 class AgentResult(BaseModel):
@@ -68,8 +72,16 @@ class BaseAgent(ABC):
         return LLMResponse(raw=raw, messages=messages)
 
     def call_llm(self, prompt: str) -> LLMResponse:
+        logger.info(f"Calling LLM with {len(prompt)} character prompt.")
+        logger.debug(f"Calling LLM with prompt:\n{prompt}")
         raw = self._call_llm(prompt)
+
+        logger.info(f"Response recieved with length {len(raw)}")
+        logger.debug(f"Response recieved:\n{raw}")
+
         response = self._parse_call_llm(raw)
+        logger.info(f"Response seperated into {len(response.messages)} messages.")
+        logger.debug(f"Messages parsed:\n{response.model_dump_json(exclude="raw", indent=4)}")
         return response
 
     def _call_tool(self, tool_name: str, tool_call: str) -> str:

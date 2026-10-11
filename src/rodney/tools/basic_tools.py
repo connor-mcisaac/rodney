@@ -31,4 +31,4 @@ class DuckDuckGoSearch(BaseTool):
             input,
             max_results=max_results
         )
-        return json.dumps(results, indent=2)
+        return json.dumps(results, indent=4)
