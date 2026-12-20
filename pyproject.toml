@@ -26,7 +26,9 @@ dependencies = [
   "pydantic",
   "duckduckgo-search",
   "ddgs",
-  "beautifulsoup4"
+  "beautifulsoup4",
+  "requests",
+  "discord"
 ]
 
 [project.urls]
