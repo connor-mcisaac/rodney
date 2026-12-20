@@ -31,7 +31,7 @@ class AnswerMessage(BaseModel):
 
 
 class ReactStep(BaseModel):
-    reason: ReasonMessage
+    reason: ReasonMessage | None = None
     action: ActionMessage | None = None
     observe: ObserveMessage | None = None
     answer: AnswerMessage | None = None
@@ -93,7 +93,7 @@ class ReactStep(BaseModel):
                 )
                 try:
                     tool_call = json.loads(tool_call)
-                except JSONDecodeError:
+                except json.JSONDecodeError:
                     logger.warning("Couldn't parse tool_call")
                     tool_call = dict()
                 action_message["tool_call"] = tool_call
@@ -131,7 +131,7 @@ class ReactStep(BaseModel):
 
 _REACT_PROMPT = """
 Answer the following question the best you can.
-You have acces to the following set of tools to help answer:
+You have access to the following set of tools to help answer:
 
 {tool_descriptions}
 

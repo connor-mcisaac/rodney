@@ -50,9 +50,9 @@ class ReactAgent(BaseAgent):
                         f"Available tools are: [{self._tool_names}]"
                     )
                     error = True
-                except Exception:
+                except Exception as e:
                     result = (
-                        f"Tool {step.action.action} raised an exception."
+                        f"Tool {step.action.action} raised an exception: {e}"
                     )
                     error = True
                 step.observe = ObserveMessage(

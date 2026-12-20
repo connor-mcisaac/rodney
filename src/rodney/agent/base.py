@@ -66,7 +66,15 @@ class BaseAgent(ABC):
             idx = response.index("{")
             response = response[idx:]
 
-            message, idx = decoder.raw_decode(response)
+            try:
+                message, idx = decoder.raw_decode(response)
+            except json.JSONDecodeError:
+                logger.warning(
+                    f"Skipping invalid JSON in LLM response:\n{response}"
+                )
+                response = response[1:]
+                continue
+
             messages += [message]
             response = response[idx:]
         return LLMResponse(raw=raw, messages=messages)

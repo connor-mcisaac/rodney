@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Awaitable
 import inspect
+import json
 
 from pydantic import BaseModel, ConfigDict, create_model, Field
 
@@ -48,7 +49,8 @@ class BaseTool(BaseModel, ABC):
 
     @property
     def arg_schema_str(self):
-        return self.arg_schema.model_json_schema()
+        json_schema = self.arg_schema.model_json_schema()
+        return json.dumps(json_schema, indent=2)
 
 
 class FuncTool(BaseTool):
