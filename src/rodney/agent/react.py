@@ -1,5 +1,5 @@
 from rodney.agent.base import BaseAgent, AgentResult
-from rodney.agent.prompt import ObserveMessage, ReactStep, _REACT_PROMPT
+from rodney.agent.prompt import ObserveMessage, ReactStep, StepParseError, StepParseErrorMessage, _REACT_PROMPT
 
 
 class ReactAgent(BaseAgent):
@@ -25,7 +25,16 @@ class ReactAgent(BaseAgent):
             full_prompt = self._construct_prompt(prompt, scratchpad)
             response = self.call_llm(full_prompt)
 
-            step = ReactStep.from_message_dicts(response.messages)
+            try:
+                step = ReactStep.from_message_dicts(response.messages)
+            except StepParseError as e:
+                step = StepParseErrorMessage(
+                    messages=response.messages,
+                    error_message=str(e)
+                )
+                scratchpad += "\n" + step.model_dump_json(indent=4)
+                steps += [step]
+                continue
 
             if step.answer:
                 result = AgentResult(
@@ -46,7 +55,7 @@ class ReactAgent(BaseAgent):
                     error = False
                 except KeyError:
                     result = (
-                        f"No tool available called: {step.action.action}"
+                        f"No tool available called: {step.action.action}\n"
                         f"Available tools are: [{self._tool_names}]"
                     )
                     error = True

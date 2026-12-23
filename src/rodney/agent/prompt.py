@@ -1,7 +1,7 @@
 import json
 import logging
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, model_validator, ValidationError
 
 
 logger = logging.getLogger(__name__)
@@ -28,6 +28,16 @@ class ObserveMessage(BaseModel):
 class AnswerMessage(BaseModel):
     message_type: str = "final_answer"
     final_answer: str
+
+
+class StepParseError(Exception):
+    pass
+
+
+class StepParseErrorMessage(BaseModel):
+    message_type: str = "step_parse_error"
+    messages: list[dict]
+    error_message: str
 
 
 class ReactStep(BaseModel):
@@ -61,21 +71,22 @@ class ReactStep(BaseModel):
         message_dict = {
             m.get("message_type"): m
             for m in messages[::-1]
+            if isinstance(m, dict)
         }
-        if len(messages) != len(message_dict):
-            logger.warning(
-                "duplicate messaged detected."
-                "First valid set will be taken."
-            )
 
         reason = None
         action = None
-        observe = None
         answer = None
 
         if "reasoning" in message_dict:
-            reason = ReasonMessage(**message_dict["reasoning"])
-            messages = messages[1:]
+            try:
+                reason = ReasonMessage(**message_dict["reasoning"])
+            except ValidationError as e:
+                raise StepParseError(
+                    f"Failed to parse reason message:\n"
+                    f"{message_dict["reasoning"]}\n\n"
+                    f"Error message:\n{e}"
+                )
         else:
             logger.warning(
                 "'reasoning' message missing from step, "
@@ -84,7 +95,7 @@ class ReactStep(BaseModel):
 
         if "action" in message_dict:
             action_message = message_dict["action"]
-            tool_call = action_message["tool_call"]
+            tool_call = action_message.get("tool_call")
             if isinstance(tool_call, str):
                 logger.warning(
                     "Model provided an 'action' message with a "
@@ -97,7 +108,15 @@ class ReactStep(BaseModel):
                     logger.warning("Couldn't parse tool_call")
                     tool_call = dict()
                 action_message["tool_call"] = tool_call
-            action = ActionMessage(**action_message)
+
+            try:
+                action = ActionMessage(**action_message)
+            except ValidationError as e:
+                raise StepParseError(
+                    f"Failed to parse action message:\n"
+                    f"{action_message}\n\n"
+                    f"Error message:\n{e}"
+                )
             if "observation" in message_dict:
                 logger.warning(
                     "Model generated an 'observation' message along with "
@@ -113,19 +132,34 @@ class ReactStep(BaseModel):
                 )
 
         if "observation" in message_dict:
-            logging.warning(
+            logger.warning(
                 "'observation' messages should be supplied after the model "
                 "not with it. Dropping 'observation'"
             )
         if "final_answer" in message_dict:
-            answer = AnswerMessage(**message_dict["final_answer"])
+            try:
+                answer = AnswerMessage(**message_dict["final_answer"])
+            except ValidationError as e:
+                raise StepParseError(
+                    f"Failed to parse final answer message:\n"
+                    f"{message_dict["final_answer"]}\n\n"
+                    f"Error message:\n{e}"
+                )
 
-        step = cls(
-            reason=reason,
-            action=action,
-            observe=observe,
-            answer=answer
-        )
+        try:
+            step = cls(
+                reason=reason,
+                action=action,
+                observe=None,
+                answer=answer
+            )
+        except ValidationError as e:
+            raise StepParseError(
+                f"Failed to construct react step from :\n"
+                f"{message_dict}\n\n"
+                f"Error message:\n{e}"
+            )
+
         return step
 
 
