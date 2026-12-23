@@ -18,17 +18,14 @@ classifiers = [
 license = { file = "LICENSE" }
 
 dependencies = [
-  "llama-cpp-python",
   "langchain",
   "langchain-community",
   "langchain-openai",
-  "python-dotenv",
   "pydantic",
-  "duckduckgo-search",
   "ddgs",
   "beautifulsoup4",
   "requests",
-  "discord"
+  "discord.py"
 ]
 
 [project.urls]
