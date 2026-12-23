@@ -9,18 +9,20 @@ from rodney.interface import INTERFACE_MAP
 
 def main():
     args = parse_args()
-    config = load_config(args.config)
+    agent_config, interface_config = load_config(args.config)
 
-    tools = build_tools(config.tools)
+    tools = build_tools(agent_config.tools)
     llm = ChatOpenAI(
-        base_url=config.llm.api_url,
-        api_key=config.llm.api_key
+        base_url=agent_config.llm.api_url,
+        api_key=agent_config.llm.api_key
     )
     agent = ReactAgent(
         llm=llm,
         tools=tools,
-        name=config.name,
-        max_iterations=config.max_iterations
+        name=agent_config.name,
+        max_iterations=agent_config.max_iterations
     )
 
-    interface = INTERFACE_MAP[config.interface](agent)
+    interface = INTERFACE_MAP[interface_config.interface](
+        agent, return_steps=interface_config.return_steps
+    )

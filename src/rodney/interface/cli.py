@@ -9,7 +9,7 @@ def _build_prompt(name, conversation):
     return "\n".join(parts)
 
 
-def main(agent):
+def main(agent, return_steps=False):
     conversation = []
     print("This is a chat with your Local LLM agent.")
     print("Type a message to begin.")
@@ -34,5 +34,8 @@ def main(agent):
         conversation += [f"{agent.name}: {response.result}"]
 
         print("Response:")
-        print(response.result)
+        if return_steps:
+            print(response.model_dump_json(indent=2))
+        else:
+            print(response.result)
         print("")

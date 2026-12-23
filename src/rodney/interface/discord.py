@@ -7,9 +7,10 @@ import discord
 class MyClient(discord.Client):
     MAX_HISTORY_MESSAGES = 20
 
-    def __init__(self, agent, **kwargs):
+    def __init__(self, agent, return_steps=False, **kwargs):
         super().__init__(**kwargs)
         self.agent = agent
+        self.return_steps = return_steps
 
         # cache of user, message and previous message id
         self.messages: dict(str, list[tuple[str, str, str]]) = {}
@@ -66,8 +67,11 @@ class MyClient(discord.Client):
         response = self.agent.run(
             self._build_prompt(message, history)
         )
-        content = response.result
-        print(response)
+        if self.return_steps:
+            content = response.model_dump_json(indent=2)
+        else:
+            content = response.result
+        print(content)
 
         sent = await message.reply(content, mention_author=False)
         self.messages[sent.id] = (
@@ -77,11 +81,11 @@ class MyClient(discord.Client):
         )
 
 
-def main(agent):
+def main(agent, return_steps=False):
     handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
 
     intents = discord.Intents.default()
     intents.message_content = True
 
-    client = MyClient(agent, intents=intents)
+    client = MyClient(agent, intents=intents, return_steps=return_steps)
     client.run(os.getenv("DISCORD_TOKEN"), log_handler=handler)
