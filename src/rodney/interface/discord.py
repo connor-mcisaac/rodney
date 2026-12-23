@@ -1,16 +1,11 @@
 import logging
 import os
 
-from dotenv import load_dotenv
 import discord
-from langchain_openai import ChatOpenAI
-
-from rodney.agent.react import ReactAgent
-from rodney.tools.basic_tools import DuckDuckGoSearch, URLReader
 
 
 class MyClient(discord.Client):
-    MAX_HISTORY_MESSAGES = 20  # cap so prompts don't grow unbounded
+    MAX_HISTORY_MESSAGES = 20
 
     def __init__(self, agent, **kwargs):
         super().__init__(**kwargs)
@@ -82,19 +77,11 @@ class MyClient(discord.Client):
         )
 
 
-def main():
+def main(agent):
     handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
 
     intents = discord.Intents.default()
     intents.message_content = True
 
-    load_dotenv()
-    llm = ChatOpenAI(
-        base_url=os.getenv("OPENAI_API_URL"),
-        api_key=os.getenv("OPENAI_API_KEY")
-    )
-    ddgs = DuckDuckGoSearch()
-    urlr = URLReader()
-    agent = ReactAgent(llm, tools=[ddgs, urlr])
     client = MyClient(agent, intents=intents)
     client.run(os.getenv("DISCORD_TOKEN"), log_handler=handler)

@@ -36,4 +36,4 @@ Homepage = "https://codeberg.org/connor-mcisaac/rodney"
 Issues = "https://codeberg.org/connor-mcisaac/rodney/issues"
 
 [project.scripts]
-rodney = "rodney.interface.discord:main"
+rodney = "rodney.__main__:main"
